@@ -34,12 +34,13 @@ def sil(d):
     n = round(d * SR); parts.append(np.zeros(n)); t += n / SR
 for name, lead, lines in S:
     a = t; sil(lead)
-    for cid, text, gap in lines:
+    for cid, text, gap, *pitch in lines:   # optional 4th item: pitch factor for another character
         x, sr = k.create(text, voice="af_heart", speed=.93, lang="en-us")
         nz = np.where(np.abs(x) > .01)[0]; x = x[max(0, nz[0] - 400): nz[-1] + 1800]
         x = signal.resample_poly(x, SR, sr)
         # a touch higher, for a small bird (about +1 semitone; also shortens 6 %)
         x = signal.resample_poly(x, 17, 18)
+        if pitch: x = signal.resample_poly(x, 100, round(100 * pitch[0]))
         cues[cid] = dict(t=round(t, 3), d=round(len(x) / SR, 3), text=text)
         parts.append(x); t += len(x) / SR; sil(gap)
     scenes.append(dict(id=name, a=round(a, 3), b=round(t, 3)))
