@@ -1,0 +1,6 @@
+{
+  "name": "kids-jobs-short", "private": true, "type": "module",
+  "scripts": { "render": "bash scripts/render.sh", "studio": "remotion studio src/index.tsx" },
+  "dependencies": { "react": "19.0.0", "react-dom": "19.0.0", "remotion": "4.0.552", "@remotion/cli": "4.0.552", "@remotion/bundler": "4.0.552", "@remotion/renderer": "4.0.552", "three": "0.170.0", "postprocessing": "6.36.4" },
+  "devDependencies": { "typescript": "5.7.2", "@types/react": "19.0.0", "@types/three": "0.170.0" }
+}
