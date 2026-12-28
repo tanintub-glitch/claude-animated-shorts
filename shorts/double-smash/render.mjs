@@ -1,0 +1,13 @@
+// node render.mjs video out.mp4 [workers]   |   node render.mjs sheet out.jpg [fromFrame toFrame count]   |   node render.mjs timeline out.json
+import{createRequire}from'module';import fs from'fs';import{spawn}from'child_process';import path from'path';import{fileURLToPath}from'url';
+const{chromium}=createRequire('/')('playwright');const dir=path.dirname(fileURLToPath(import.meta.url));const[,,mode,out,a,b,c]=process.argv;
+const br=await chromium.launch();const open=async()=>{const p=await br.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.log('PAGE ERROR',e.message)});await p.goto('file://'+dir+'/index.html');await p.evaluate(()=>ready());return p};
+const grab=(p,f,w,q)=>p.evaluate(async([f,w,q])=>{drawFrame(f);const s=document.getElementById('c');let c=s;if(w!==1080){c=new OffscreenCanvas(w,w*16/9);c.getContext('2d').drawImage(s,0,0,w,w*16/9)}const u=c.toDataURL?c.toDataURL('image/jpeg',q):await c.convertToBlob({type:'image/jpeg',quality:q}).then(b=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(b)}));return u},[f,w,q]).then(d=>Buffer.from(d.split(',')[1],'base64'));
+const p0=await open(),tl=await p0.evaluate(()=>timeline());
+if(mode==='timeline')fs.writeFileSync(out,JSON.stringify(tl));
+else if(mode==='sheet'){let fr;if(a!==undefined){const n=+(c||20);fr=Array.from({length:n},(_,i)=>Math.round(+a+(+b-+a)*i/(n-1)))}else fr=tl.shots.flatMap(s=>[.3,.75].map(k=>Math.floor((s.a+(s.b-s.a)*k)*tl.fps)));
+  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-i','-','-vf',`tile=10x${Math.ceil(fr.length/10)}`,'-frames:v','1','-q:v','3',out]);for(const f of fr)ff.stdin.write(await grab(p0,f,200,.9));ff.stdin.end();await new Promise(r=>ff.on('close',r))}
+else{const n=+(a||4),pages=[p0];while(pages.length<n)pages.push(await open());const parts=await Promise.all(pages.map(async(p,i)=>{const f0=Math.floor(tl.total*i/n),f1=Math.floor(tl.total*(i+1)/n),o=`${out}.${i}.mp4`;const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',''+tl.fps,'-c:v','mjpeg','-i','-','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-color_range','tv','-vf','scale=out_range=tv',o]);
+  for(let f=f0;f<f1;f++){const d=await grab(p,f,1080,.96);if(!ff.stdin.write(d))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r));return o}));
+  fs.writeFileSync(out+'.txt',parts.map(o=>`file '${path.resolve(o)}'`).join('\n'));await new Promise(r=>spawn('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',out+'.txt','-c','copy',out],{stdio:'inherit'}).on('close',r));for(const o of[...parts,out+'.txt'])fs.unlinkSync(o)}
+console.log(tl.total/tl.fps+' s',tl.shots.length+' shots');await br.close();
