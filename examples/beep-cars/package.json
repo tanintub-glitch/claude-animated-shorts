@@ -1,0 +1,1 @@
+{ "name": "beep-cars", "private": true, "type": "module", "scripts": { "stills": "node render.mjs stills", "video": "node render.mjs video" }, "dependencies": { "esbuild": "^0.25.0", "three": "^0.180.0" } }
