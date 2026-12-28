@@ -67,8 +67,8 @@ end = N - ns(.9); mus[:, end - ns(.7):] *= np.concatenate([ramp(ns(.7))[::-1], n
 for j, m in enumerate((60, 64, 67, 72, 76)): place(mus, st(musicbox(m2f(m + 12), .6, rng(m), .9) + 0), D - 1.0 + j * .03, .35)
 wet = convolve_st(mus.mean(0), make_ir(.7, 3)); mus = norm_to(mus + .1 * wet, -21, "integrated")
 env = np.convolve(np.abs(voice), np.ones(ns(.12)) / ns(.12), "same") > .008; duck = np.convolve(env.astype(float), np.hanning(ns(.35)) / np.hanning(ns(.35)).sum(), "same")
-mix = st(voice) + mus * dbg(-7.0 * duck) + sfx * dbg(-3.5 * duck)
-mix *= dbg(-14 - integrated(mix)); pk = np.abs(mix).max(0); lim = .84
+mix = st(voice) + mus * dbg(-8.5 * duck) + sfx * dbg(-9.0 * duck)
+mix *= dbg(-14 - integrated(mix)); pk = np.abs(mix).max(0); lim = .8
 g = np.minimum(1, lim / np.maximum(pk, 1e-9)); from scipy.ndimage import minimum_filter1d, uniform_filter1d
-g = uniform_filter1d(minimum_filter1d(g, ns(.01)), ns(.008)); mix = np.clip(mix * g, -.88, .88); mix[:, -ns(.12):] *= ramp(ns(.12))[::-1]
+g = uniform_filter1d(minimum_filter1d(g, ns(.01)), ns(.008)); mix = np.clip(mix * g, -.84, .84); mix[:, -ns(.12):] *= ramp(ns(.12))[::-1]
 write_wav("build/mix.wav", mix, 16); print("LUFS %.1f  TP %.1f  voice/music gap ok" % (integrated(mix), true_peak(mix)))

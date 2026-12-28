@@ -28,7 +28,7 @@ const S = {};
     for (let i = 0; i < 26; i++) { const x = (rnd(i) - .5) * 9, z = -1.2 + rnd(i + 40) * 7; sprite([x, 0, z], () => { rod([[0, 0], [0, .12]], '#3c9a3c', .012, .01); for (let k = 0; k < 5; k++) ell(.04 * Math.cos(k * 1.257), .14 + .04 * Math.sin(k * 1.257), .028, .028, CF[i % 5], .008); ell(0, .14, .022, .022, '#ffe14d', .006); }, .3); }
   };
   S.intro = {
-    ball: 'park', ev: c => { const m = T(c); return [[c[0][0], 'boing', .5], [m.move - .1, 'whoosh', .6], [m.rules, 'whistle', .7], [m.fun, 'cheer', .9], [m.fun, 'pop', .8]]; },
+    ball: 'park', ev: c => { const m = T(c); return [[c[0][1] + .05, 'boing', .5], [m.move - .1, 'whoosh', .6], [m.rules, 'whistle', .7], [m.fun, 'cheer', .9], [m.fun, 'pop', .8]]; },
     draw(t, c, d) {
       const m = T(c), w = ss(c[1][0] - .2, m.move + .3, t);
       camera([lerp(.14, 0, w), lerp(1.05, 1.45, w) + t * .02, lerp(-2.7, -4.9, w) + t * .06], [lerp(.1, 0, w), lerp(.95, .9, w), 0], 50); park(t, hz());
@@ -301,7 +301,7 @@ const S = {};
 {
   const T = c => { const [a, b] = c[1]; return { cw: a - .1, cw2: lerp(a, b, .56), flip: lerp(a, b, .6), land: c[2][0] + .02, wob: c[2][0] + .5, ok: lerp(...c[2], .8), fall: c[3][0] + .1, sit: c[3][0] + .55 }; };
   S.gymnastics = {
-    ball: 'star', ev: c => { const m = T(c); return [[m.cw, 'whoosh', .7], [m.cw + .5, 'whoosh', .5], [m.flip, 'boing', .8], [m.land, 'thud', .8], [m.wob, 'wobble', .7], [m.sit, 'thud', .9], [m.sit + .05, 'slide', .2], [m.sit + .35, 'ding', .8], [m.sit + .4, 'cheer', .9]]; },
+    ball: 'star', ev: c => { const m = T(c); return [[m.cw + .55, 'whoosh', .5], [m.flip, 'boing', .8], [m.land, 'thud', .8], [m.wob, 'wobble', .7], [m.sit, 'thud', .9], [m.sit + .05, 'slide', .2], [m.sit + .35, 'ding', .8], [m.sit + .4, 'cheer', .9]]; },
     draw(t, c, d) {
       const m = T(c), z = ss(m.land - .1, m.wob + .3, t); camera([.1 * Math.sin(t * .7), 1.35, lerp(-4.8, -3.35, z) + t * .03], [0, lerp(1.12, .9, z), 2], 50);
       const b = g.createLinearGradient(0, 0, 0, H * .6); b.addColorStop(0, '#8b4fe0'); b.addColorStop(1, '#ffb3e0'); g.fillStyle = b; g.fillRect(0, 0, W, H);
