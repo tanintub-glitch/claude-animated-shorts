@@ -1,5 +1,6 @@
 // node render.cjs <out dir> video [scale] [workers]      -> <out>/picture.mp4
 // node render.cjs <out dir> stills 100,200,... [scale]   -> <out>/s_<frame>.jpg
+// FILM=<extra.js> loads another short's scenes on top of this engine (see ../color-world)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const [out, mode, A, B] = process.argv.slice(2), tl = JSON.parse(fs.readFileSync(path.join(out, 'timeline.json')));
 const scale = +(mode === 'video' ? A : B) || (mode === 'video' ? 1 : .5), w = Math.round(1080 * scale / 2) * 2, h = Math.round(1920 * scale / 2) * 2;
@@ -7,6 +8,7 @@ async function open() {
   const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => { console.error(e.message); });
   await p.setContent(`<canvas id=k width=${w} height=${h}></canvas>`);
   for (const f of ['cast.js', 'film.js']) await p.addScriptTag({ path: path.join(__dirname, f) });
+  if (process.env.FILM) await p.addScriptTag({ path: path.resolve(process.env.FILM) });
   await p.evaluate(([tl, s]) => init(document.getElementById('k'), tl, s), [tl, scale]);
   return { b, shot: async f => Buffer.from((await p.evaluate(f => { draw(f); return document.getElementById('k').toDataURL('image/jpeg', .96); }, f)).split(',')[1], 'base64') };
 }

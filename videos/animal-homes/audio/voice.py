@@ -1,5 +1,6 @@
 """Record the narration (Kokoro TTS, local) and write timeline.json, which drives picture and sound.
-usage: python voice.py <folder with kokoro-v1.0.onnx + voices-v1.0.bin> <out dir>"""
+usage: python voice.py <folder with kokoro-v1.0.onnx + voices-v1.0.bin> <out dir> [lines.py]
+lines.py may define its own S (same shape as below) to narrate another short."""
 import sys, json, os
 import numpy as np, soundfile as sf
 from scipy import signal
@@ -25,6 +26,7 @@ S = [
  ("earth", .6, [("types", "Mammals, fish, reptiles, amphibians, birds, and insects.", .4),
    ("home", "Every animal has a home.", .4), ("one", "And we all share one big home. The Earth!", .7), ("bye", "Bye bye!", 1.6)]),
 ]
+if len(sys.argv) > 3: S = __import__("runpy").run_path(sys.argv[3])["S"]
 k = Kokoro(f"{M}/kokoro-v1.0.onnx", f"{M}/voices-v1.0.bin")
 t, parts, scenes, cues = 0.0, [], [], {}
 def sil(d):

@@ -32,7 +32,7 @@ function shape(p, fill, o = {}) {
   c.restore();
   if (lw) ink(p, lw);
 }
-const fl = (p, col, a = 1) => { c.save(); c.globalAlpha *= a; c.fillStyle = col; c.fill(p); c.restore(); };
+let fl = (p, col, a = 1) => { c.save(); c.globalAlpha *= a; c.fillStyle = col; c.fill(p); c.restore(); };
 function line(pts, w, col) {
   c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath();
   c.moveTo(pts[0][0], pts[0][1]);
