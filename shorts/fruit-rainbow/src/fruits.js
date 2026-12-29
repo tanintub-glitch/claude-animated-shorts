@@ -22,7 +22,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z)
 
 export class Fruit {
   constructor(o) {
-    Object.assign(this, { leg: .34, hipX: .24, hipY: .12, armX: .6, armY: .7, armZ: 0, limb: .038, shoe: '#e8413c', ...o })
+    Object.assign(this, { leg: .34, hipX: .24, hipY: .12, armX: .6, armY: .7, armZ: 0, armShift: 0, limb: .038, shoe: '#e8413c', ...o })
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.spin = new THREE.Group()
     this.root.add(this.body); this.body.add(this.spin); this.spin.add(o.model)
     this.faces = o.faces; this.limbs = new THREE.Group(); this.body.add(this.limbs)
@@ -48,10 +48,10 @@ export class Fruit {
     if (tuck < .5) for (const i of [0, 1]) {
       const d = i ? 1 : -1, up = (i ? s.armR : s.armL) ?? 0, air = s.air ?? 0
       const wv = s.wave && i ? Math.sin(t * 13) * .16 : 0
-      const sh = V(d * this.armX * sx * .92, this.armY * sq, this.armZ)
-      const hx = d * (this.armX + .34 - .06 * up) + wv, hy = this.armY * sq - .36 + 1.0 * up + .03 * Math.sin(t * 5 + i)
+      const sh = V(d * this.armX * sx * .92 + this.armShift, this.armY * sq, this.armZ)
+      const hx = d * (this.armX + .34 - .06 * up) + wv + this.armShift, hy = this.armY * sq - .36 + 1.0 * up + .03 * Math.sin(t * 5 + i)
       const hd = V(hx, hy, this.armZ + .14)
-      this.arms[i].set(sh, V(d * (this.armX + .34), this.armY * sq - .12 + .3 * up, this.armZ + .08), hd); this.hands[i].position.copy(hd)
+      this.arms[i].set(sh, V(d * (this.armX + .34) + this.armShift, this.armY * sq - .12 + .3 * up, this.armZ + .08), hd); this.hands[i].position.copy(hd)
       const foot = V(d * (this.hipX + .05 + air * .1), -this.body.position.y + .1 - air * .1 + (air ? .05 * Math.sin(t * 20 + i * 3) : 0), .1 - air * .12)
       this.legs[i].set(V(d * this.hipX, this.hipY * sq, 0), V(d * (this.hipX + .06), -L * .4, .04), foot)
       this.shoes[i].position.copy(foot).add(V(0, 0, .06)); this.shoes[i].rotation.x = air * .5
@@ -100,9 +100,9 @@ export function banana() {
   m.add(mesh(tube, toon('#fff', { vertexColors: true })))
   // u=0 / u=1 are the two tips; cap them
   for (const u of [0, 1]) { const q = c.getPointAt(u), top = q.y > cy, k = mesh(top ? new THREE.CapsuleGeometry(.085, .2, 4, 10) : new THREE.SphereGeometry(.13, 14, 10), top ? '#8a7a2c' : '#6b4a22', { ink: 4 }); k.position.copy(q); k.rotation.z = -.75; m.add(k) }
-  const cx = A - A - .12, zf = (x, y) => { const d = Math.abs(Math.hypot((x - (A - .12)), (y - cy) / 1.05) - A); return Math.sqrt(Math.max(.0001, (r0 * .97) ** 2 - d * d)) }
+  const cx = A - A - .12, zf = (x, y) => { const d = Math.abs(Math.hypot((x - (A - .12)), (y - cy) / 1.05) - A); return Math.sqrt(Math.max(.0001, (r0 * 1.04) ** 2 - d * d)) }
   const f = new Face({ cx, cy, size: .95, z: zf, gap: .165, eye: .088, cheek: '#ff9d4d' }); m.add(f.mesh)
-  return new Fruit({ model: m, faces: [f], pivot: 1, armX: .4, armY: .85, hipX: .16, hipY: .3, leg: .32, shoe: '#e8413c' })
+  return new Fruit({ model: m, faces: [f], pivot: 1, armX: .38, armShift: -.13, armY: .85, hipX: .16, hipY: .3, leg: .32, shoe: '#e8413c' })
 }
 export function pear() {
   const m = new THREE.Group()
