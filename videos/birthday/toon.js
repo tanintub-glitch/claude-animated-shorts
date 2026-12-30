@@ -135,7 +135,7 @@ function partyHat(a,b){const f=poly([[-46,0],[0,-120],[46,0]]);shape(f,a,7);clip
 // origin = tail base on the ground / waterline
 function shark(x,y,s,o={}){o={fl:[-215,-250],fr:[215,-250],mouth:1,rot:0,sq:1,look:0,tail:true,...o};at(x,y,o.rot,[s/Math.sqrt(o.sq),s*o.sq],()=>{
   c.lineJoin=c.lineCap='round';const B='#3b86c6',BD='#2867a3';
-  if(o.tail){c.save();c.globalAlpha=.22;shape(ell(30,2,230,24),'#2b2350',0);c.restore();
+  if(o.tail){if(!o.swim){c.save();c.globalAlpha=.22;shape(ell(30,2,230,24),'#2b2350',0);c.restore()}
     shape(k=>{k.moveTo(-50,-70);k.quadraticCurveTo(-90,-24,-190,-22);k.quadraticCurveTo(-160,14,-40,6);k.lineTo(40,6);k.quadraticCurveTo(160,14,190,-22);k.quadraticCurveTo(90,-24,50,-70);k.closePath()},BD,7)}
   const fin=(d,p)=>{const r=[d*128,-318];const dx=p[0]-r[0],dy=p[1]-r[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
     shape(k=>{k.moveTo(r[0]+nx*50,r[1]+ny*50);k.quadraticCurveTo(r[0]+dx*.6+nx*52,r[1]+dy*.6+ny*52,p[0],p[1]);k.quadraticCurveTo(r[0]+dx*.6-nx*28,r[1]+dy*.6-ny*28,r[0]-nx*50,r[1]-ny*50);k.bezierCurveTo(r[0]-nx*50-dx/l*50,r[1]-ny*50-dy/l*50,r[0]+nx*50-dx/l*50,r[1]+ny*50-dy/l*50,r[0]+nx*50,r[1]+ny*50);k.closePath()},BD,7)};
@@ -148,8 +148,8 @@ function shark(x,y,s,o={}){o={fl:[-215,-250],fr:[215,-250],mouth:1,rot:0,sq:1,lo
     clipTo(by,()=>{c.fillStyle='rgba(110,120,170,.25)';c.beginPath();c.moveTo(60,-500);c.quadraticCurveTo(90,-220,10,10);c.lineTo(200,0);c.lineTo(200,-500);c.fill()})});
   shape(bd,null,8);
   const H=lerp(20,96,o.mouth),g=k=>{k.moveTo(-104,-418);k.quadraticCurveTo(0,-446,104,-418);k.quadraticCurveTo(78,-418+H*1.5,0,-418+H*1.5);k.quadraticCurveTo(-78,-418+H*1.5,-104,-418);k.closePath()};
-  shape(g,'#c9253a',7);clipTo(g,()=>{shape(ell(0,-410+H*1.45,52,34),'#f07a86',0);for(let i=0;i<8;i++){const q=-98+i*28,r=-432+Math.abs(i-3.5)*3;shape(poly([[q-14,r-16],[q+14,r-16],[q,r+25]]),'#fff',4)}for(let i=0;i<5;i++){const q=-50+i*25,r=-418+H*1.5+4;shape(poly([[q-12,r],[q+12,r],[q,r-22+Math.abs(i-2)*-3]]),'#fff',4)}});shape(g,null,7);
-  for(const d of [-1,1]){if(o.happy)shape(k=>{k.moveTo(d*70-26,-500);k.quadraticCurveTo(d*70,-538,d*70+26,-500)},null,9);else{shape(ell(d*70,-512,29,33),'#fff',7);shape(ell(d*70+o.look*10,-508,10,12),INK,0)}
+  if(o.sad){shape(k=>{k.moveTo(-62,-352);k.quadraticCurveTo(0,-412,62,-352)},null,10);for(const d of [-1,1])shape(poly([[d*34-11,-377],[d*34+11,-371],[d*34,-352]]),'#fff',4)}else{shape(g,'#c9253a',7);clipTo(g,()=>{shape(ell(0,-410+H*1.45,52,34),'#f07a86',0);for(let i=0;i<8;i++){const q=-98+i*28,r=-432+Math.abs(i-3.5)*3;shape(poly([[q-14,r-16],[q+14,r-16],[q,r+25]]),'#fff',4)}for(let i=0;i<5;i++){const q=-50+i*25,r=-418+H*1.5+4;shape(poly([[q-12,r],[q+12,r],[q,r-22+Math.abs(i-2)*-3]]),'#fff',4)}});shape(g,null,7)}
+  for(const d of [-1,1]){if(o.sad)shape(k=>{k.moveTo(d*38,-572);k.lineTo(d*98,-548)},null,10);if(o.happy)shape(k=>{k.moveTo(d*70-26,-500);k.quadraticCurveTo(d*70,-538,d*70+26,-500)},null,9);else{shape(ell(d*70,-512,29,33),'#fff',7);shape(ell(d*70+o.look*10,-508+(o.lookY||0)*14,10,12),INK,0)}
     shape(k=>{k.moveTo(d*12,-610);k.lineTo(d*18,-602)},null,7)}
   for(let i=0;i<3;i++)for(const d of [-1,1])shape(k=>{k.moveTo(d*(142-i*16),-372);k.quadraticCurveTo(d*(130-i*16),-345,d*(138-i*16),-318)},null,5);
   if(o.hat)at(8,-676,.12,1.05,()=>partyHat('#ffcf3f','#ff5d8f'));
